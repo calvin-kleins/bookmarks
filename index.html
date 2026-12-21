@@ -390,6 +390,13 @@ button { font: 400 16px/22px var(--font); color: var(--ink); }
 /* ═══ 行：侧栏底上直接排，没有卡片容器，行尾只有一个元素 ═════════════════ */
 .rows { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .rows:empty { display: none; }
+/* 排序态：这一段禁掉文本选中与长按菜单 —— 手指按在手柄上拖的时候，
+   iOS 会弹菜单或选中文字，把这次拖拽整个打断。退出排序态时这个类会被撤掉。 */
+.rows.nosel {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 .row {
   position: relative;
   display: flex;
@@ -779,6 +786,7 @@ button { font: 400 16px/22px var(--font); color: var(--ink); }
 .pair.dup .pkey { color: var(--bad); }
 /* 参数区下面那两句说明 */
 .pairs > .note { padding: var(--s-2) var(--s-4) 0; }
+.probe > .note { padding: var(--s-2) var(--s-4) 0; }
 .pairs > .note:last-child { padding-bottom: var(--s-3); }
 
 .banner {
