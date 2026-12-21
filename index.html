@@ -75,7 +75,9 @@
   --ico: 20px;
   --ico-s: 16px;
   --side-w: 400px;
-  --dock-h: 148px;
+  /* 底栏最高能有多高：状态行封顶 96 + 间距 8 + 操作条（窄屏 56 / 宽屏 52）+ 底部留白 16。
+     侧栏列表的底部留白按这个数留，最后一行才永远滚得到底栏之上。 */
+  --dock-h: 176px;
   --side-bg: var(--bg);
 }
 
@@ -387,6 +389,49 @@ button { font: 400 16px/22px var(--font); color: var(--ink); }
 .gchev { color: var(--ink-3); opacity: .7; transition: transform var(--t-tint) var(--ease); }
 .ghead[aria-expanded="false"] .gchev { transform: rotate(-90deg); }
 
+/* ═══ eff ladder: a static chart, one column, top to bottom = apply order ═══
+   Sits after the group head and before the rows box on purpose: the rows box is
+   the explicit pointer-capture target during a drag, so this must stay outside. */
+.eff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+  margin-top: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-ctl);
+  background: var(--card);
+  box-shadow: var(--sh-1);
+}
+.eff[hidden] { display: none; }
+.eff-cap { margin: 0; font: 400 12px/16px var(--font); color: var(--ink-3); }
+.eff-ladder { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.eff-rung {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: 2px 4px;
+  border-radius: 6px;
+  font: 400 13px/18px var(--font);
+  color: var(--ink-2);
+}
+.eff-n {
+  flex: 0 0 auto;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: rgb(17 24 28 / .06);
+  color: var(--ink-2);
+  font: 600 11px/17px var(--font);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.eff-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.eff-lab { flex: 0 0 auto; font: 400 11px/14px var(--font); color: var(--ink-3); white-space: nowrap; }
+.eff-rung.eff-hi { background: var(--accent-soft); }
+.eff-rung.eff-hi .eff-n { background: var(--accent); color: var(--on-accent); }
+
 /* ═══ 行：侧栏底上直接排，没有卡片容器，行尾只有一个元素 ═════════════════ */
 .rows { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .rows:empty { display: none; }
@@ -412,6 +457,10 @@ button { font: 400 16px/22px var(--font); color: var(--ink); }
 }
 .row.plain { min-height: 0; cursor: default; }
 .row.edit { padding-left: var(--s-2); }
+/* 窄屏排序态里删除：确认框就排在这一行下面，占满整行宽度。
+   不切走正在排序的列表（实测 390×844 点删除之后整个屏幕变成全屏详情模态）。 */
+.row.confirming { flex-wrap: wrap; align-items: stretch; }
+.row.confirming > .confirm { flex: 1 0 100%; position: relative; z-index: 2; }
 
 .row-open {
   position: absolute;
@@ -525,6 +574,8 @@ button { font: 400 16px/22px var(--font); color: var(--ink); }
 .badge.ok { background: var(--ok-soft); color: var(--ok); }
 .badge.bad { background: var(--bad-soft); color: var(--bad); }
 .badge.warn { background: var(--warn-soft); color: var(--warn); }
+/* rank badge on a row: same accent colours as the ladder */
+.badge.eff { background: var(--accent-soft); color: var(--accent); }
 
 .empty { padding: var(--s-4); font: 400 13px/18px var(--font); color: var(--ink-3); }
 .empty-box {
@@ -801,6 +852,9 @@ button { font: 400 16px/22px var(--font); color: var(--ink); }
 }
 .banner.neutral { background: var(--card); color: var(--ink-2); box-shadow: var(--sh-1); }
 .banner.warn { background: var(--warn-soft); color: var(--warn); }
+/* 详情顶部的原因横幅现在可能有好几行：状态行说几处，这里就列几处 */
+.banner-line { margin: 0; font: 400 13px/18px var(--font); }
+.banner-line + .banner-line { margin-top: var(--s-1); }
 
 .lines { display: flex; flex-direction: column; gap: var(--s-2); }
 .line { font: 400 13px/18px var(--font); overflow-wrap: anywhere; }
@@ -884,6 +938,10 @@ button { font: 400 16px/22px var(--font); color: var(--ink); }
   color: var(--ink);
   font: 400 13px/18px var(--font);
   overflow-wrap: anywhere;
+  /* 一句长错误不能把底栏撑到盖住配置组最后三行：超出就自己在里面滚。
+     实测半失败那次状态块从 368×38 长到 368×179，把列表盖掉一截。 */
+  max-height: 96px;
+  overflow-y: auto;
 }
 .status:empty { display: none; }
 .status::before {
